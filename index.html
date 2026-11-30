@@ -620,7 +620,7 @@ function wireCalc(){
 let entry = '';
 const dots = document.querySelectorAll('#dots .dot');
 function paint(){ dots.forEach((d,i)=>d.classList.toggle('on', i<entry.length)); }
-function unlock(){ $('#pin').style.display='none'; try{localStorage.setItem('tgh_ok','1');}catch(e){} renderHome(); }
+function unlock(){ $('#pin').style.display='none'; try{localStorage.setItem('tsk_ok','1');}catch(e){} renderHome(); }
 function press(k){
   if(k==='del'){ entry = entry.slice(0,-1); paint(); return; }
   if(k==='ok'){ check(); return; }
@@ -642,7 +642,7 @@ document.addEventListener('keydown', e=>{
 
 $('#back').onclick = ()=> renderHome();
 
-let saved=''; try{saved=localStorage.getItem('tgh_ok')||'';}catch(e){}
+let saved=''; try{saved=localStorage.getItem('tsk_ok')||'';}catch(e){}
 if(saved==='1' || location.hash.indexOf('#demo')===0){ unlock();
   const parts = location.hash.split('/');
   if(parts[1]) renderSection(parts[1]);
