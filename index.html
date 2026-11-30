@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<title>التسخين والوقاية</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --bg:#F6F3EC; --card:#FFFFFF; --ink:#211D17; --muted:#6E6559;
+    --line:#E8E1D3; --teal:#1E7A6B; --teal-d:#145C50; --teal-soft:#E3F1ED;
+    --amber:#C07A2E; --amber-soft:#FAEEDF; --red:#A8402F; --red-soft:#FBEAE6;
+    --r:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Arial",sans-serif;
+    font-size:17px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px 90px}
+  /* ---------- PIN ---------- */
+  #pin{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px}
+  .pinbox{width:100%;max-width:340px;text-align:center}
+  .pinlogo{width:74px;height:74px;border-radius:22px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 16px;box-shadow:0 10px 24px rgba(30,122,107,.22)}
+  .pinbox h1{font-size:26px;margin:0 0 6px;letter-spacing:-.2px}
+  .pinbox p{color:var(--muted);font-size:15px;margin:0 0 22px}
+  .dots{display:flex;gap:12px;justify-content:center;margin-bottom:22px;direction:ltr}
+  .dot{width:14px;height:14px;border-radius:50%;background:#DCD5C6;transition:.15s}
+  .dot.on{background:var(--teal);transform:scale(1.12)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr}
+  .pad button{border:0;background:#fff;border-radius:16px;height:58px;font-size:22px;font-family:inherit;color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(33,29,23,.05);cursor:pointer}
+  .pad button:active{transform:scale(.97);background:var(--teal-soft)}
+  .pad .wide{font-size:16px;color:var(--muted)}
+  .pinerr{color:var(--red);font-size:14px;height:20px;margin-top:12px}
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 72%,rgba(246,243,236,0));padding:18px 0 8px}
+  .bar{display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+  .mark{width:42px;height:42px;border-radius:13px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 auto}
+  .brand b{display:block;font-size:19px;line-height:1.25}
+  .brand span{display:block;font-size:12.5px;color:var(--muted);line-height:1.3}
+  .back{border:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-family:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+  /* ---------- home ---------- */
+  .hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:8px 0 18px}
+  .hero h2{margin:0 0 6px;font-size:22px;line-height:1.35}
+  .hero p{margin:0;color:var(--muted);font-size:15.5px}
+  .rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:var(--teal-soft);color:var(--teal-d);border-radius:999px;padding:6px 12px;font-size:13.5px}
+  .sect-title{font-size:14px;color:var(--muted);margin:22px 4px 10px;font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:118px}
+  .tile:active{transform:scale(.985)}
+  .tile .ic{width:36px;height:36px;border-radius:11px;background:var(--amber-soft);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .tile b{font-size:16px;line-height:1.4}
+  .tile small{color:var(--muted);font-size:12.5px;line-height:1.45}
+  .tile.full{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:0}
+  .tile.full .ic{background:var(--teal-soft);color:var(--teal-d)}
+  /* ---------- section ---------- */
+  .sechead{margin:6px 0 16px}
+  .sechead h2{font-size:24px;margin:0 0 4px;line-height:1.35}
+  .sechead p{margin:0;color:var(--muted);font-size:15px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+  .card h3{margin:0 0 10px;font-size:17.5px;line-height:1.45}
+  .card ul{margin:0;padding-inline-start:20px}
+  .card li{margin:0 0 9px;font-size:15.5px;line-height:1.72}
+  .card li:last-child{margin-bottom:0}
+  .card p{margin:0 0 10px;font-size:15.5px}
+  .card p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:11.5px;border-radius:999px;padding:2px 9px;margin-bottom:9px;font-weight:600}
+  .tag.book{background:var(--teal-soft);color:var(--teal-d)}
+  .tag.prac{background:var(--amber-soft);color:var(--amber)}
+  .tag.warn{background:var(--red-soft);color:var(--red)}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:600}
+  .note{background:var(--amber-soft);border-radius:14px;padding:13px 14px;font-size:14.5px;color:#7A4A16;margin-top:10px;line-height:1.65}
+  .note.green{background:var(--teal-soft);color:var(--teal-d)}
+  .note.red{background:var(--red-soft);color:var(--red)}
+  /* ---------- tools ---------- */
+  label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+  input[type=number]{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 14px;font-family:inherit;font-size:17px;color:var(--ink)}
+  .field{margin-bottom:12px}
+  .btn{width:100%;border:0;background:var(--teal);color:#fff;border-radius:14px;padding:15px;font-family:inherit;font-size:16.5px;font-weight:600;cursor:pointer;margin-top:4px}
+  .btn:active{background:var(--teal-d)}
+  .out{margin-top:14px;font-size:15.5px}
+  .out .kv b{color:var(--teal-d)}
+  .src{font-size:14px;color:var(--muted);line-height:1.7}
+  .src b{color:var(--ink)}
+  .hidden{display:none!important}
+  footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="pin">
+  <div class="pinbox">
+    <div class="pinlogo"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3v4.2M19.6 9.7l-4.2 0M17 19l-2.9-3.3M7 19l2.9-3.3M4.4 9.7l4.2 0"/></svg></div>
+    <h1>التسخين والوقاية</h1>
+    <p>اكتب الـ PIN عشان تدخل</p>
+    <div class="dots" id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+    <div class="pad" id="pad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="del" class="wide">مسح</button><button data-k="0">0</button><button data-k="ok" class="wide">دخول</button>
+    </div>
+    <div class="pinerr" id="pinerr"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <div class="mark"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3v4.2M19.6 9.7l-4.2 0M17 19l-2.9-3.3M7 19l2.9-3.3M4.4 9.7l4.2 0"/></svg></div>
+        <div><b>التسخين والوقاية</b><span>برنامج 20 دقيقة قبل كل حصة</span></div>
+      </div>
+      <button class="back hidden" id="back">رجوع</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+  <footer>التسخين والوقاية · نسخة 1</footer>
+</div>
+
+<script>
+
+const ICONS = {"start": "M5 3v18M5 4h12l-2.5 3.5L17 11H5", "basics": "M4 15a8 5 0 0 1 16 0v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z M8 15h8", "training": "M13 4a2 2 0 1 0 0 .01 M12 8l-2 4 3 2 1 5 M10 12l-4 1 M13 14l4-2", "match": "M8 4h8v5a4 4 0 0 1-8 0z M12 13v4 M9 20h6 M6 5H4v3a3 3 0 0 0 3 3 M18 5h2v3a3 3 0 0 1-3 3", "water": "M12 3s6 6.6 6 10a6 6 0 0 1-12 0c0-3.4 6-10 6-10z", "kids": "M12 4a2.5 2.5 0 1 0 0 .01 M12 9v6 M8 21l4-4 4 4 M9 12h6", "supp": "M10.5 3.5l10 10-7 7-10-10z M14 7l-3.5 3.5", "weight": "M12 3v18 M4 7h16 M4 7l-3 6h6z M20 7l3 6h-6z", "food": "M12 3a9 9 0 1 0 0 .01 M12 7a5 5 0 1 0 0 .01", "myths": "M12 3a9 9 0 1 0 0 .01 M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.8 M12 17h.01", "calc": "M5 3h14v18H5z M8 7h8 M8 11h.01 M12 11h.01 M16 11h.01 M8 15h.01 M12 15h.01 M16 15h.01", "src": "M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z M8 3v18"};
+Object.assign(ICONS, {
+ "cones": "M6 20l3-14h6l3 14z M5 20h14 M9.5 9h5",
+ "run": "M13 4a2 2 0 1 0 0 .01 M12 8l-2 4 3 2 1 5 M10 12l-4 1 M13 14l4-2",
+ "strength": "M4 9v6 M20 9v6 M7 7v10 M17 7v10 M7 12h10",
+ "sprint": "M3 17l6-6 4 3 8-9 M15 5h6v6",
+ "timer": "M12 8v5l3 2 M12 3a9 9 0 1 0 0 .01 M9 2h6",
+ "clock": "M12 7v5l3 2 M12 3a9 9 0 1 0 0 .01",
+ "warn2": "M12 3l9 17H3z M12 9v5 M12 17h.01",
+ "kids2": "M12 4a2.5 2.5 0 1 0 0 .01 M12 9v6 M8 21l4-4 4 4 M9 12h6"
+});
+function svg(k, sz){
+  const d = ICONS[k] || ICONS.start;
+  return '<svg viewBox="0 0 24 24" width="'+(sz||20)+'" height="'+(sz||20)+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+}
+
+const SECTIONS = [
+ {
+  "id": "start",
+  "ico": "start",
+  "t": "ابدأ من هنا",
+  "sub": "تسخين 20 دقيقة يقلل الإصابات فعلاً",
+  "cards": [
+   {
+    "tag": "book",
+    "h": "ليه التسخين مش رفاهية",
+    "b": [
+     "برنامج FIFA 11+ في الكتاب: تسخين كامل 20 دقيقة، 15 تمرين على 3 أجزاء.",
+     "النتيجة في الأبحاث: إصابات الماتشات قلت 37%، وإصابات التدريب قلت 29%.",
+     "يتعمل في بداية كل حصة، مرتين في الأسبوع على الأقل.",
+     "أهم حاجة: التقنية الصح في كل تمرين، مش السرعة ولا العدد.",
+     "المدرب هو المسؤول إن البرنامج يتعمل بجد، مش يتقال ويتنسي."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "البرنامج 3 أجزاء",
+    "b": [
+     "الجزء 1 (8 دقايق): 6 تمرينات جري خفيف — تسخين وتظبيط حركة الجسم.",
+     "الجزء 2 (10 دقايق): 6 تمرينات قوة وتوازن وقفز — وكل واحد فيه 3 مستويات (مبتدئ/متوسط/متقدم).",
+     "الجزء 3 (دقيقتين): 3 تمرينات جري سريع — استعداد للماتش.",
+     "الملعب: 6 أزواج أقماع، المسافة بين كل زوج 5-6 متر."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "إزاي تستخدم التطبيق",
+    "b": [
+     "قسم «التمرين كامل» فيه الـ 15 تمرين بالترتيب.",
+     "قسم «المؤقت» فيه عداد 20 دقيقة مقسوم على الأجزاء — شغله في الملعب.",
+     "قسم «نسخة 10 دقايق» لو الوقت ضيق.",
+     "قسم «الأخطاء» قبل أول مرة تعمل البرنامج."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "field",
+  "ico": "cones",
+  "t": "إعداد الملعب",
+  "sub": "5 دقايق تحضير",
+  "cards": [
+   {
+    "tag": "book",
+    "h": "الطريقة",
+    "b": [
+     "6 أزواج أقماع متوازية، كل زوج بينهم 5-6 متر.",
+     "لاعبين اتنين يبدأوا مع بعض: جري من جوه الأقماع وعمل التمرين عند كل قمع.",
+     "بعد آخر قمع، يرجعوا جري خفيف من برا الأقماع.",
+     "في الرجوع: السرعة تزيد بالتدريج مع تسخين الجسم.",
+     "كل تمرين: مجموعتين (2 sets) إلا اللي مكتوب غير كده."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "لو الملعب صغير",
+    "b": [
+     "قلل المسافة لـ 4 متر، وقلل عدد الأقماع لـ 4 أزواج.",
+     "قسّم الفريق مجموعتين وابدأوا بالتتابع.",
+     "المهم التقنية والترتيب، مش مساحة الملعب."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "p1",
+  "ico": "run",
+  "t": "الجزء 1: جري",
+  "sub": "6 تمرينات × مجموعتين",
+  "cards": [
+   {
+    "tag": "book",
+    "h": "1) جري مستقيم",
+    "b": [
+     "جري خفيف لآخر قمع. الجسم مشدود، والحوض والركبة والقدم على خط واحد.",
+     "ممنوع الركبة تدخل لجوه.",
+     "الرجوع أسرع شوية. مجموعتين."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "2) الركبة لبرا (Hip out)",
+    "b": [
+     "جري لأول قمع، وقف، ارفع الركبة لقدام، لفها للبرا، وحط القدم.",
+     "عند القمع اللي بعده، نفس الحاجة بالرجل التانية.",
+     "كمّل لحد آخر الملعب. مجموعتين."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "3) الركبة لجوه (Hip in)",
+    "b": [
+     "جري لأول قمع، وقف، ارفع الركبة على الجنب، لفها لقدام، وحط القدم.",
+     "بالتبادل بين الرجلين. مجموعتين."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "4) لف حول الزميل",
+    "b": [
+     "جري لأول قمع، ثم حركة جانبية ناحية الزميل، ولفة كاملة حواليه من غير ما تغيّر اتجاه نظرك.",
+     "ارجع جانبي لأول قمع. كمّل. مجموعتين."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "5) تصادم الكتف",
+    "b": [
+     "حركة جانبية ناحية الزميل، وفي النص قفزة جانبية للتصادم بالكتف.",
+     "الهبوط على الرجلين مع ثني الحوض والركبة.",
+     "ارجع جانبي. مجموعتين."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "6) سريع لقدام ولورا",
+    "b": [
+     "جري سريع لقمعين، وارجع لورا بسرعة لقمع واحد، والحوض والركبة مثنيين شوية.",
+     "كمّل بنفس النمط (2 قدام، 1 ورا). مجموعتين."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "p2",
+  "ico": "strength",
+  "t": "الجزء 2: قوة وتوازن",
+  "sub": "6 تمرينات × 3 مستويات",
+  "cards": [
+   {
+    "tag": "book",
+    "h": "7) البنش (بلانك)",
+    "b": [
+     "مبتدئ: ارتكاز على الساعدين والركبتين، الجسم خط مستقيم، 20-30 ثانية × 3.",
+     "متوسط: رفع رجل بالتبادل، كل رجل ثانيتين، 40-60 ثانية × 3.",
+     "متقدم: رفع رجل 10-15 سم وثبات 20-30 ثانية لكل رجل × 3.",
+     "مهم: مفيش تقويس في الظهر ولا رفع للوسط."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "8) البنش الجانبي",
+    "b": [
+     "مبتدئ: على الجنب، الركبة التحتانية مثنية 90 درجة، ارفع الحوض 20-30 ثانية × 3 لكل ناحية.",
+     "متوسط: الرجلين مفرودتين، ارفع وأنزل الحوض 20-30 ثانية × 3.",
+     "متقدم: ارفع الرجل العليا وأنزلها ببطء 20-30 ثانية × 3.",
+     "مهم: الحوض ما يميلش لتحت، والكتف والجسم على خط واحد."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "9) الهامسترينج (ورا الفخذ)",
+    "b": [
+     "ركوع، والزميل بيثبّت كعبيك بإيديه.",
+     "ميل لقدام ببطء والجسم مستقيم من الراس للركبة، ولما متقدرش، استند على إيديك.",
+     "مبتدئ 3-5 مرات، متوسط 7-10، متقدم 12-15.",
+     "مهم: ببطء في الأول. ده أهم تمرين لوقاية الشد في الكورة."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "10) الوقوف على رجل واحدة",
+    "b": [
+     "مبتدئ: وقوف على رجل والكورة في الإيدين، 30 ثانية × 2 لكل رجل.",
+     "متوسط: رمي الكورة مع زميل على بعد 2-3 متر، 30 ثانية × 2.",
+     "متقدم: الزميل يحاول يخلك تفقد التوازن، 30 ثانية × 2.",
+     "مهم: الركبة ما تدخلش لجوه، والحوض أفقي."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "11) القرفصاء",
+    "b": [
+     "مبتدئ: قرفصاء لحد 90 درجة، وطلوع على أطراف الصوابع، 30 ثانية × 2.",
+     "متوسط: خطوات لانج لقدام، 10 لكل رجل × 2.",
+     "متقدم: قرفصاء على رجل واحدة بمسك خفيف في زميل، 10 لكل رجل × 2.",
+     "مهم: الركبة في اتجاه القدم، مش لجوه، والظهر مستقيم."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "12) القفز",
+    "b": [
+     "مبتدئ: قفزة عمودية بأقصى ارتفاع، هبوط ناعم على مقدمة القدم، 30 ثانية × 2.",
+     "متوسط: قفز جانبي من رجل لرجل حوالي 1 متر، 30 ثانية × 2.",
+     "متقدم: قفز على شكل صليب (قدام/ورا/جنب/مايل)، 30 ثانية × 2.",
+     "مهم: الهبوط على الرجلين مع ثني الركبة، ومفيش صوت كعب على الأرض."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "p3",
+  "ico": "sprint",
+  "t": "الجزء 3: سرعة",
+  "sub": "3 تمرينات × مجموعتين",
+  "cards": [
+   {
+    "tag": "book",
+    "h": "13) جري بعرض الملعب",
+    "b": [
+     "40 متر بسرعة 75-80% من أقصى سرعة، وبعدها جري خفيف.",
+     "الجسم مستقيم، والحوض والركبة والقدم على خط واحد.",
+     "رجوع خفيف. مجموعتين."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "14) خطوات واسعة (Bounding)",
+    "b": [
+     "6-8 خطوات واسعة مع رفع ركبة عالي، والذراع المعاكس بيتحرك.",
+     "الهبوط على مقدمة القدم والركبة مثنية.",
+     "رجوع خفيف للاستشفاء. مجموعتين."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "15) اقطع وغيّر اتجاه (Plant & cut)",
+    "b": [
+     "4-5 خطوات جري، اغرز على الرجل اليمين واقطع لليسار، واجري 5-7 خطوات بسرعة 80-90%.",
+     "بعدها اغرز على الشمال واقطع لليمين.",
+     "كمّل لحد آخر الملعب. مجموعتين."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "timer",
+  "ico": "timer",
+  "t": "المؤقت",
+  "sub": "20 دقيقة جاهزة في الملعب",
+  "cards": []
+ },
+ {
+  "id": "short",
+  "ico": "clock",
+  "t": "نسخة 10 دقايق",
+  "sub": "لو الوقت ضيق",
+  "cards": [
+   {
+    "tag": "prac",
+    "h": "تسخين سريع قبل الحصة",
+    "b": [
+     "3 دقايق جري خفيف + حركة مفاصل (رقبة، كتف، حوض، ركبة، كاحل).",
+     "2 دقيقة: 2× جري مستقيم + 2× سريع لقدام ولورا.",
+     "3 دقايق: بنش 30 ثانية + بنش جانبي 20 ثانية لكل ناحية + هامسترينج 5 مرات + وقوف على رجل 20 ثانية لكل رجل.",
+     "دقيقة: قفز عمودي 10 مرات + قفزة جانبية 6 لكل ناحية.",
+     "دقيقة: جري سريع 20 متر × 2 بسرعة 80%."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "قبل الماتش",
+    "b": [
+     "نفس التسخين، وزوّد آخر جزء: جري سريع وتغيير اتجاه زي الماتش.",
+     "خلّص التسخين قبل بداية الماتش بـ 5 دقايق، مش 20 دقيقة قبلها.",
+     "متجربش تمرين جديد يوم الماتش."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "errors",
+  "ico": "warn2",
+  "t": "أخطاء شائعة",
+  "sub": "اللي بيبوّظ البرنامج",
+  "cards": [
+   {
+    "tag": "warn",
+    "h": "أخطاء بتشوفها كل يوم",
+    "b": [
+     "الركبة بتدخل لجوه في القرفصاء والقفز — ده أخطر خطأ.",
+     "الهبوط على الكعب مش على مقدمة القدم.",
+     "تقويس الظهر في البنش.",
+     "السرعة في التمرين على حساب التقنية.",
+     "التسخين بيتم في أول أسبوع وبعدها يتنسي."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "علامات إن التمرين صح",
+    "b": [
+     "اللاعب بيتحكم في جسمه ومش بيتلخبط.",
+     "مفيش ألم في الركبة أو الظهر أثناء التمرين.",
+     "الهبوط هادي، مش صوت خبط.",
+     "اللاعب بيعرق بس مش بيتنفس بعافية."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "خطة إدخال البرنامج",
+    "b": [
+     "الأسبوع 1-2: المستوى المبتدئ فقط، والتركيز على التقنية.",
+     "الأسبوع 3-4: المستوى المتوسط.",
+     "بعد كده: المتقدم للاعبين الجاهزين.",
+     "كل 6-8 أسابيع: راجع التقنية من الأول."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kids",
+  "ico": "kids2",
+  "t": "للصغيرين",
+  "sub": "4 لـ 10 سنين",
+  "cards": [
+   {
+    "tag": "prac",
+    "h": "تبسيط البرنامج",
+    "b": [
+     "قلل المدة لـ 10-12 دقيقة، ومجموعة واحدة لكل تمرين.",
+     "الجزء 2: بنش على الركبتين، قرفصاء بدون أوزان، وقوف على رجل 15 ثانية.",
+     "بلاش الهامسترينج المتقدم (اللي فيه ميل كامل) قبل 12 سنة.",
+     "خليها لعبة: أسماء بسيطة، وتحدي بين اتنين، ومفيش عقاب."
+    ]
+   },
+   {
+    "tag": "book",
+    "h": "ليه مهم أكتر عند الصغيرين",
+    "b": [
+     "الصغير في سن النمو بيتعرض لإصابات الحمل الزيادة (ركبة وكعب).",
+     "تمارين التوازن والقفز بتقلل خطر إصابات الركبة.",
+     "التسخين المنتظم بيعوّد الجسم على الحركة الصح من بدري."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "src",
+  "ico": "src",
+  "t": "المصادر",
+  "sub": "من فين الكلام",
+  "cards": [
+   {
+    "tag": "book",
+    "h": "الكتب اللي استخدمتها",
+    "b": [
+     "Prevention of Injuries and Overuse in Sports: برنامج FIFA 11+ (20 دقيقة، 15 تمرين، 3 أجزاء، 3 مستويات، 37% و29% تقليل إصابات).",
+     "Soccer Injury Prevention and Treatment: إصابات الركبة والكاحل والوقاية.",
+     "THE IOC MANUAL OF SPORTS INJURIES: الشد العضلي وأهمية التسخين قبل السرعة القصوى.",
+     "ملف طرق الوقاية من الاصابات الرياضية."
+    ]
+   },
+   {
+    "tag": "warn",
+    "h": "حدود",
+    "b": [
+     "التمرينات نفسها جبتها من نشر برنامج FIFA 11+ الرسمي (الجدول الرسمي للبرنامج)، لأن الكتاب اللي عندك بيشرح البرنامج كفكرة وأرقامه مش كل تمرين بالصورة.",
+     "الصور مش موجودة في التطبيق، فالشرح بالكلام. لو عايز صور لكل تمرين قولي وأنا أعملها.",
+     "البرنامج للوقاية، ومش بديل عن فحص اللاعب اللي عنده إصابة."
+    ]
+   }
+  ]
+ }
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+let cur = null;
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function renderHome(){
+  cur = null;
+  $('#back').classList.add('hidden');
+  let h = `<section class="hero">
+    <h2>أهلاً كابتن</h2>
+    <p>ده برنامج تسخين كامل تقدر تشغله في الملعب من موبايلك: 20 دقيقة، 15 تمرين، ومؤقت جاهز.</p>
+    <div class="rules">
+      <span class="chip">20 دقيقة</span>
+      <span class="chip">15 تمرين</span>
+      <span class="chip">مرتين في الأسبوع</span>
+      <span class="chip">الركبة مش لجوه</span>
+    </div>
+  </section>
+  <div class="sect-title">الأقسام</div>
+  <div class="grid">`;
+  SECTIONS.forEach(s=>{
+    h += `<div class="tile" data-id="${s.id}">
+      <div class="ic">${svg(s.ico)}</div>
+      <b>${s.t}</b>
+      <small>${s.sub}</small>
+    </div>`;
+  });
+  h += `</div>`;
+  app.innerHTML = h;
+  app.querySelectorAll('.tile').forEach(el=>el.onclick=()=>renderSection(el.dataset.id));
+  window.scrollTo(0,0);
+}
+
+function renderSection(id){
+  const s = SECTIONS.find(x=>x.id===id);
+  cur = id;
+  $('#back').classList.remove('hidden');
+  let h = `<div class="sechead"><h2 style="display:flex;align-items:center;gap:9px">${svg(s.ico,24)} ${s.t}</h2><p>${s.sub}</p></div>`;
+  if(id==='timer'){ h += calcUI(); }
+  else {
+    s.cards.forEach(c=>{
+      h += `<div class="card">`;
+      if(c.tag==='book') h += `<span class="tag book">من الكتاب</span>`;
+      if(c.tag==='prac') h += `<span class="tag prac">تطبيق عملي</span>`;
+      if(c.tag==='warn') h += `<span class="tag warn">خد بالك</span>`;
+      h += `<h3>${c.h}</h3><ul>` + c.b.map(x=>`<li>${x}</li>`).join('') + `</ul></div>`;
+    });
+  }
+  app.innerHTML = h;
+  if(id==='timer') wireCalc();
+  window.scrollTo(0,0);
+}
+
+function calcUI(){
+  const parts = [
+    {n:'الجزء 1: جري', s:480},
+    {n:'الجزء 2: قوة وتوازن', s:600},
+    {n:'الجزء 3: سرعة', s:120}
+  ];
+  return `<div class="card" style="text-align:center">
+    <h3 style="margin-bottom:4px">مؤقت التسخين</h3>
+    <p style="color:var(--muted);font-size:14px">20 دقيقة على 3 أجزاء</p>
+    <div id="tm" style="font-size:58px;font-weight:700;letter-spacing:1px;direction:ltr;margin:10px 0 2px">20:00</div>
+    <div id="tp" style="font-size:16px;color:var(--teal-d);font-weight:600;min-height:26px">الجزء 1: جري</div>
+    <div style="height:10px;background:var(--teal-soft);border-radius:99px;overflow:hidden;margin:14px 0 18px">
+      <div id="tb" style="height:100%;width:100%;background:var(--teal);transition:width .4s"></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn" id="tstart" style="margin:0">ابدأ</button>
+      <button class="btn" id="treset" style="margin:0;background:#fff;color:var(--ink);border:1px solid var(--line)">من الأول</button>
+    </div>
+    <div class="note">شغّل الصوت وسيب الموبايل في إيدك. التطبيق بيقفل الشاشة لوحده؟ لأ — خلي الشاشة مفتوحة.</div>
+  </div>
+  <div class="card">
+    <h3>الأجزاء</h3>
+    <div class="kv"><span>الجزء 1 — 6 تمرينات جري</span><b>8 دقايق</b></div>
+    <div class="kv"><span>الجزء 2 — 6 تمرينات قوة وتوازن</span><b>10 دقايق</b></div>
+    <div class="kv"><span>الجزء 3 — 3 تمرينات سرعة</span><b>دقيقتين</b></div>
+  </div>`;
+}
+
+function wireCalc(){
+  const total = 1200;
+  let left = total, on = false, iv = null;
+  const el = document.getElementById('tm'), pl = document.getElementById('tp'), bar = document.getElementById('tb');
+  const parts = [{n:'الجزء 1: جري', s:480},{n:'الجزء 2: قوة وتوازن', s:600},{n:'الجزء 3: سرعة', s:120}];
+  function fmt(t){ const m = Math.floor(t/60), ss = t%60; return m + ':' + (ss<10?'0':'') + ss; }
+  function paint(){
+    el.textContent = fmt(left);
+    bar.style.width = (left/total*100) + '%';
+    const done = total - left;
+    let acc = 0, cur = parts[0].n;
+    for(const p of parts){ acc += p.s; if(done < acc){ cur = p.n; break; } cur = p.n; }
+    pl.textContent = left === 0 ? 'خلص' : cur;
+    if(left === 0 && on){ on = false; clearInterval(iv); document.getElementById('tstart').textContent = 'ابدأ'; }
+  }
+  document.getElementById('tstart').onclick = function(){
+    if(on){ on = false; clearInterval(iv); this.textContent = 'كمّل'; return; }
+    if(left === 0) return;
+    on = true; this.textContent = 'وقف';
+    iv = setInterval(()=>{ if(left > 0){ left--; paint(); } }, 1000);
+  };
+  document.getElementById('treset').onclick = ()=>{
+    on = false; clearInterval(iv); left = total;
+    document.getElementById('tstart').textContent = 'ابدأ'; paint();
+  };
+  paint();
+}
+
+/* ---------- PIN ---------- */
+let entry = '';
+const dots = document.querySelectorAll('#dots .dot');
+function paint(){ dots.forEach((d,i)=>d.classList.toggle('on', i<entry.length)); }
+function unlock(){ $('#pin').style.display='none'; try{localStorage.setItem('tgh_ok','1');}catch(e){} renderHome(); }
+function press(k){
+  if(k==='del'){ entry = entry.slice(0,-1); paint(); return; }
+  if(k==='ok'){ check(); return; }
+  if(entry.length<6){ entry += k; paint(); if(entry.length===6) check(); }
+}
+function check(){
+  if(entry==='203208'){ $('#pinerr').textContent=''; unlock(); }
+  else { $('#pinerr').textContent='الرقم غلط، جرب تاني'; entry=''; paint(); }
+}
+document.getElementById('pad').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return; press(b.dataset.k);
+});
+document.addEventListener('keydown', e=>{
+  if($('#pin').style.display==='none') return;
+  if(/^[0-9]$/.test(e.key)) press(e.key);
+  else if(e.key==='Backspace') press('del');
+  else if(e.key==='Enter') press('ok');
+});
+
+$('#back').onclick = ()=> renderHome();
+
+let saved=''; try{saved=localStorage.getItem('tgh_ok')||'';}catch(e){}
+if(saved==='1' || location.hash.indexOf('#demo')===0){ unlock();
+  const parts = location.hash.split('/');
+  if(parts[1]) renderSection(parts[1]);
+  if(parts[1]==='calc' && parts[2]){
+    const wEl=document.getElementById('w'); if(wEl){ wEl.value=parts[2]; document.getElementById('go').click(); }
+    if(parts[3]){ const b=document.getElementById('wb'),a=document.getElementById('wa'),d=document.getElementById('wd'),m=document.getElementById('wm');
+      if(b&&parts[3]){ b.value=parts[3]; a.value=parts[4]||''; d.value=parts[5]||''; m.value=parts[6]||''; document.getElementById('go2').click(); } }
+  }
+}
+else { renderHome(); $('#pin').style.display='flex'; }
+
+/* service worker */
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
